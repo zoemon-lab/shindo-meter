@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>シンドメーター｜授業の進み・遅れとテストまでの残りコマが見える</title>
+<meta name="description" content="単元の配当時数と実際に進んだ時数をクラスごとに記録。テスト範囲まで間に合うか、クラス間の差、年度末までの見通しが一目でわかる先生のアプリ。データは端末の中だけ。">
+<meta name="theme-color" content="#3a7bd5">
+<meta property="og:title" content="シンドメーター｜授業の進み・遅れとテストまでの残りコマが見える">
+<meta property="og:type" content="website">
+<meta property="og:description" content="単元の配当時数と実際に進んだ時数をクラスごとに記録。テスト範囲まで間に合うか、クラス間の差、年度末までの見通しが一目でわかる先生のアプリ。データは端末の中だけ。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="シンドメーター">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#3a7bd5}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.ccard .cn{display:flex;align-items:center;gap:8px;font-weight:900;font-size:18px}
+.ccard .cn .badge{margin-left:auto}
+.pos{font-weight:900;font-size:20px;line-height:1.3}
+.pos small{display:block;font-size:13px;color:var(--muted);font-weight:800}
+.bar{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--a);border-radius:99px}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--o);border-radius:2px}
+.st{border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.45}
+.st.ok{background:#e3f6ec;color:#11683f}.st.mid{background:#fff3e0;color:#8a4b00}.st.ng{background:#ffe6e4;color:#a2231a}.st.none{background:var(--bg);color:var(--muted)}
+@media (prefers-color-scheme:dark){.st.ok{background:#123826;color:#8fe3b5}.st.mid{background:#3a2a12;color:#ffcf8a}.st.ng{background:#3d1714;color:#ffaaa3}}
+.st b{font-size:17px}
+.big{font-size:17px;padding:11px 18px}
+.ulist .u{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.ulist .u .nm{flex:1}
+.wk{display:flex;gap:4px;flex-wrap:wrap}
+.wk label{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:12.5px;gap:2px}
+.wk input{width:3.2em;text-align:center}
+.prog td.cell{min-width:90px;position:relative;padding:3px 4px}
+.prog .fill{height:22px;border-radius:6px;background:var(--a3);position:relative;overflow:hidden}
+.prog .fill i{position:absolute;left:0;top:0;bottom:0;background:var(--a)}
+.prog .fill span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800}
+.prog .fill.done i{background:var(--g)}
+.lg{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lg .d{width:7.5em;font-weight:800;font-size:13.5px}
+.lg .c{width:6em;font-weight:800}
+.lg .m{flex:1;min-width:160px}
+#print table{border-collapse:collapse;width:100%;font-size:10.5pt}
+#print th,#print td{border:1px solid #555;padding:3px 5px}
+#print h1{font-size:15pt;margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">進</div><div>シンドメーター<small>進み・遅れとテストまでの残りコマ</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const v=b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+const KEY='shindo-meter.v1';
+const TODAY=()=>ymd(new Date());
+/* 東京書籍「新しい数学」の章立て。時数は目安なので、学校の指導計画に合わせて直してもらう */
+const PRESETS={
+  '中1 数学（東京書籍・目安）':[['正の数と負の数',25],['文字の式',17],['方程式',15],['比例と反比例',20],['平面図形',17],['空間図形',18],['データの活用',12],['予備・まとめ',16]],
+  '中2 数学（東京書籍・目安）':[['式の計算',14],['連立方程式',14],['一次関数',18],['図形の調べ方',15],['図形の性質と証明',18],['確率',8],['データの分布',6],['予備・まとめ',12]],
+  '中3 数学（東京書籍・目安）':[['多項式',17],['平方根',15],['二次方程式',12],['関数 y=ax²',16],['図形と相似',22],['円',8],['三平方の定理',14],['標本調査',6],['予備・まとめ',30]]
+};
+function presetPlan(name){return {id:uid(),name,units:PRESETS[name].map(([n,h])=>({id:uid(),name:n,h}))}}
+function defaults(){
+  const y=new Date().getMonth()<3?new Date().getFullYear()-1:new Date().getFullYear();
+  const p1=presetPlan('中1 数学（東京書籍・目安）'),p2=presetPlan('中2 数学（東京書籍・目安）'),p3=presetPlan('中3 数学（東京書籍・目安）');
+  return {v:1,start:`${y}-04-07`,end:`${y+1}-03-19`,reserve:1,plans:[p1,p2,p3],
+    classes:[],tests:[],noDays:[],logs:[],tab:'today'}
+}
+let S=defaults();
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+const planOf=c=>S.plans.find(p=>p.id===c.plan)||S.plans[0];
+const clsById=id=>S.classes.find(c=>c.id===id);
+
+/* ===== 計算 ===== */
+function doneH(c,upto){return sum(S.logs.filter(l=>l.cls===c.id&&l.kind==='plan'&&(!upto||l.date<=upto)).map(l=>l.h))}
+function otherH(c){return sum(S.logs.filter(l=>l.cls===c.id&&l.kind!=='plan').map(l=>l.h))}
+function planTotal(p){return sum(p.units.map(u=>u.h))}
+/* 進んだ時数 → 今どの単元の何時間目か */
+function position(c){const p=planOf(c);let h=doneH(c),acc=0;
+  for(let i=0;i<p.units.length;i++){const u=p.units[i];if(h<acc+u.h)return {i,u,k:h-acc+1,acc,done:h,total:planTotal(p)};acc+=u.h}
+  return {i:p.units.length,u:null,k:0,acc,done:h,total:planTotal(p)}}
+function hoursUntilUnitEnd(p,unitId){let acc=0;for(const u of p.units){acc+=u.h;if(u.id===unitId)return acc}return acc}
+function isNoDay(c,d){return S.noDays.some(n=>(!n.cls||!n.cls.length||n.cls.includes(c.id))&&d>=n.date&&d<=(n.to||n.date))}
+/* from〜to（両端ふくむ）にこのクラスの授業が何コマあるか */
+function lessonsIn(c,from,to){if(!from||!to||from>to)return 0;let n=0;const d=parseD(from),e=parseD(to);
+  for(;d<=e;d.setDate(d.getDate()+1)){const s=ymd(d);if(s<S.start||s>(c.end||S.end))continue;const k=+(c.week[d.getDay()]||0);if(k&&!isNoDay(c,s))n+=k}return n}
+const addDays=(s,k)=>{const d=parseD(s);d.setDate(d.getDate()+k);return ymd(d)};
+function loggedToday(c){return S.logs.some(l=>l.cls===c.id&&l.date===TODAY())}
+/* これからの授業の数（今日を記録済みなら明日から） */
+function remainFrom(c){return loggedToday(c)?addDays(TODAY(),1):TODAY()}
+function nextTest(c){const p=planOf(c);return S.tests.filter(t=>t.date>=TODAY()&&t.range&&t.range[p.id]).sort((a,b)=>a.date<b.date?-1:1)[0]}
+function testStatus(c,t){const p=planOf(c);const need=hoursUntilUnitEnd(p,t.range[p.id])-doneH(c);
+  const avail=lessonsIn(c,remainFrom(c),addDays(t.date,-1))-(+t.reserve>=0&&t.reserve!==''?+t.reserve:+S.reserve);
+  return {need:Math.max(0,need),avail,diff:avail-Math.max(0,need)}}
+function yearStatus(c){const p=planOf(c);const need=planTotal(p)-doneH(c);const avail=lessonsIn(c,remainFrom(c),c.end||S.end)-otherFuture(c);return {need,avail,diff:avail-need}}
+/* 年度末まででテスト等にとられる見込み（テストの復習時間） */
+function otherFuture(c){const p=planOf(c);return sum(S.tests.filter(t=>t.date>=TODAY()&&t.range&&t.range[p.id]).map(t=>+t.reserve>=0&&t.reserve!==''?+t.reserve:+S.reserve))}
+function stClass(diff){return diff>=2?'ok':diff>=0?'mid':'ng'}
+function stText(diff){return diff>0?`余裕 <b>+${diff}</b> コマ`:diff===0?'<b>ちょうど</b>（余裕なし）':`<b>${-diff}</b> コマ足りない`}
+
+/* ===== 画面 ===== */
+const TABS=[['today','きょう'],['table','進度表'],['log','記録'],['sched','クラスと予定'],['plan','指導計画'],['data','バックアップ']];
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('')}
+function render(){renderTabs();const m=$('#main');
+  if(!S.classes.length&&!['sched','plan','data'].includes(S.tab)){m.innerHTML=welcome();return}
+  m.innerHTML=({today:vToday,table:vTable,log:vLog,sched:vSched,plan:vPlan,data:vData}[S.tab])();
+  $('#hdrR').innerHTML=`<span class="badge on">${jpD(TODAY())}</span>`}
+function welcome(){return `<div class="card"><h2>はじめに</h2>
+  <div class="note">① 指導計画（単元と時数）を確かめる → ② クラスと週の授業数を入れる → ③ 授業のあとに「＋1時間」を押す。<br>これだけで、テストまでに間に合うか・クラスの差・年度末の見通しが出ます。</div>
+  <div class="row"><button class="btn main" data-act="quick">中学数学ですぐ始める（1〜3年の例）</button><button class="btn ghost" data-tab="plan">指導計画から作る</button></div>
+  <p class="small muted">「すぐ始める」は東京書籍の章立てと目安の時数を入れます。時数は学校の年間指導計画に合わせて直してください。</p></div>`}
+
+function vToday(){
+  const groups={};S.classes.forEach(c=>(groups[c.plan]=groups[c.plan]||[]).push(c));
+  return `<div class="cgrid">${S.classes.map(c=>{const p=planOf(c),pos=position(c),t=nextTest(c),ys=yearStatus(c);
+    const peers=groups[c.plan].filter(x=>x!==c);const mx=peers.length?Math.max(...peers.map(x=>doneH(x))):null;
+    const comp=peers.length?(()=>{const d=pos.done-Math.round(sum(peers.map(x=>doneH(x)))/peers.length);return d>0?`同じ計画のクラス平均より <b>${d}</b> 時間 先`:d<0?`同じ計画のクラス平均より <b>${-d}</b> 時間 あと`:'同じ計画のクラスとそろっています'})():'';
+    let tst='<div class="st none">次のテストの範囲が未設定です（「クラスと予定」で入れると、間に合うかが出ます）</div>';
+    if(t){const s=testStatus(c,t);tst=s.need===0?`<div class="st ok">${esc(t.name)}（${jpD(t.date)}）の範囲は終わりました。残り ${s.avail} コマは復習などに使えます</div>`:`<div class="st ${stClass(s.diff)}">${esc(t.name)}（${jpD(t.date)}）まで：範囲終わりまで ${s.need} 時間 ／ 使える授業 ${s.avail} コマ<br>→ ${stText(s.diff)}</div>`}
+    const tPos=t?hoursUntilUnitEnd(p,t.range[p.id]):null;
+    return `<div class="ccard" style="border-top:5px solid ${c.color||'var(--a)'}">
+      <div class="cn">${esc(c.name)}<span class="badge">${esc(p.name)}</span></div>
+      <div class="pos">${pos.u?`${pos.i+1}. ${esc(pos.u.name)}　第${pos.k}時<small>単元 ${pos.u.h} 時間中 ／ 年間 ${pos.done} / ${pos.total} 時間</small>`:`計画をすべて終えました<small>年間 ${pos.done} / ${pos.total} 時間</small>`}</div>
+      <div class="bar" title="年間の進み"><i style="width:${pos.total?Math.min(100,pos.done/pos.total*100):0}%"></i>${tPos?`<u style="left:${Math.min(100,tPos/pos.total*100)}%" title="次のテストの範囲の終わり"></u>`:''}</div>
+      ${tst}
+      <div class="st ${stClass(ys.diff)}" style="font-size:13px">年度末（${jpD(c.end||S.end)}）まで：残り ${ys.need} 時間 ／ 授業 ${ys.avail} コマ → ${stText(ys.diff)}</div>
+      ${comp?`<div class="small">${comp}</div>`:''}
+      <div class="row">
+        <button class="btn main big" data-act="plus" data-c="${c.id}">＋1時間 進んだ</button>
+        <button class="btn sm" data-act="other" data-c="${c.id}" title="テスト・行事・復習など、計画が進まなかった授業">単元外の授業</button>
+        <button class="btn sm ghost" data-act="undo" data-c="${c.id}">取り消し</button>
+      </div>
+      ${loggedToday(c)?`<div class="small muted">きょうの記録：${S.logs.filter(l=>l.cls===c.id&&l.date===TODAY()).map(l=>l.kind==='plan'?`＋${l.h}時間`:`単元外${l.note?'（'+esc(l.note)+'）':''}`).join('、')}</div>`:''}
+    </div>`}).join('')}</div>
+  <div class="small muted">「＋1時間」は日付を変えて記録することもできます（記録タブ）。授業が2コマ続いた日は2回押してください。</div>`}
+
+function vTable(){
+  const plans=S.plans.filter(p=>S.classes.some(c=>c.plan===p.id));
+  return `<div class="card"><h2>進度表<span class="sub">単元ごとに、どこまで進んだか</span><span class="r"><button class="btn sm" data-act="printTable">印刷</button><button class="btn sm ghost" data-act="csvTable">CSV</button></span></h2>
+  ${plans.map(p=>{const cs=S.classes.filter(c=>c.plan===p.id);return `<h3>${esc(p.name)}</h3><div class="tblw"><table class="t prog"><thead><tr><th>単元</th><th class="n">時数</th>${cs.map(c=>`<th class="n">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>
+    ${(()=>{let acc=0;return p.units.map(u=>{const a0=acc;acc+=u.h;return `<tr><td>${esc(u.name)}</td><td class="n">${u.h}</td>${cs.map(c=>{const d=Math.max(0,Math.min(u.h,doneH(c)-a0));
+      return `<td class="cell"><div class="fill ${d>=u.h?'done':''}"><i style="width:${u.h?d/u.h*100:0}%"></i><span>${d?d+'/'+u.h:''}</span></div></td>`}).join('')}</tr>`}).join('')})()}
+    <tr><th>計</th><th class="n">${planTotal(p)}</th>${cs.map(c=>`<th class="n">${doneH(c)}<span class="small muted">（単元外 ${otherH(c)}）</span></th>`).join('')}</tr>
+    </tbody></table></div>`}).join('')||'<div class="empty">クラスがまだありません</div>'}
+  </div>
+  <div class="card"><h2>テストまでの見通し</h2>${S.tests.length?`<div class="tblw"><table class="t"><thead><tr><th>テスト</th>${S.classes.map(c=>`<th class="n">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>
+    ${S.tests.slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>`<tr><td><b>${esc(t.name)}</b><br><span class="small muted">${jpD(t.date)}</span></td>${S.classes.map(c=>{const p=planOf(c);if(!t.range||!t.range[p.id])return '<td class="n muted">—</td>';
+      if(t.date<TODAY())return '<td class="n muted small">終了</td>';const s=testStatus(c,t);return `<td class="n"><span class="st ${stClass(s.diff)}" style="display:inline-block;padding:3px 8px">${s.diff>=0?'+':''}${s.diff}</span><div class="small muted">必要${s.need}/授業${s.avail}</div></td>`}).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="small muted">数字は「使える授業 − 範囲終わりまでの時数」。マイナスは足りないコマ数です。テスト前の復習コマ（設定）を引いています。</p>`:'<div class="empty">テストがまだありません（「クラスと予定」で追加）</div>'}</div>`}
+
+function vLog(){const logs=S.logs.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  return `<div class="card"><h2>記録<span class="sub">${logs.length} 件</span><span class="r"><button class="btn sm main" data-act="addLog">日付を選んで記録</button><button class="btn sm ghost" data-act="csvLog">CSV</button></span></h2>
+  ${logs.length?logs.slice(0,400).map(l=>{const c=clsById(l.cls);return `<div class="lg"><span class="d">${jpD(l.date)}</span><span class="c">${esc(c?c.name:'（削除）')}</span>
+    <span class="m">${l.kind==='plan'?`<span class="badge on">計画 ＋${l.h}</span>`:`<span class="badge">単元外 ${l.h}</span>`} ${esc(l.note||'')}</span><button class="xbtn" data-act="delLog" data-id="${l.id}" title="消す">×</button></div>`}).join(''):'<div class="empty">まだ記録がありません</div>'}</div>`}
+
+function vSched(){return `<div class="card"><h2>年度</h2><div class="row">
+    <label class="fld"><span>授業の始まり</span><input type="date" class="inp" data-set="start" value="${S.start}"></label>
+    <label class="fld"><span>年度末（最後の授業日）</span><input type="date" class="inp" data-set="end" value="${S.end}"></label>
+    <label class="fld"><span>テスト前の復習（コマ）</span><input type="number" min="0" class="inp w6" data-set="reserve" value="${S.reserve}"></label></div></div>
+  <div class="card"><h2>クラス<span class="r"><button class="btn sm main" data-act="addClass">＋ クラス</button></span></h2>
+  ${S.classes.length?S.classes.map(c=>`<div class="rule" style="border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">
+    <div class="row"><input type="color" value="${c.color||'#3a7bd5'}" data-cset="color" data-c="${c.id}" style="width:38px;height:32px;border:0;background:none">
+      <input class="inp w9" value="${esc(c.name)}" data-cset="name" data-c="${c.id}" aria-label="クラス名">
+      <select class="inp" data-cset="plan" data-c="${c.id}">${S.plans.map(p=>`<option value="${p.id}" ${p.id===c.plan?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+      <label class="small b">この学年の最後の授業 <input type="date" class="inp" data-cset="end" data-c="${c.id}" value="${c.end||''}"></label>
+      <button class="xbtn" data-act="delClass" data-c="${c.id}" title="消す">×</button></div>
+    <div class="lbl">曜日ごとの授業の数</div><div class="wk">${[1,2,3,4,5,6,0].map(d=>`<label>${WD[d]}<input type="number" min="0" max="6" class="inp" data-wk="${d}" data-c="${c.id}" value="${c.week[d]||0}"></label>`).join('')}
+      <span class="small muted" style="align-self:end">週 ${sum(c.week)} コマ</span></div></div>`).join(''):'<div class="empty">クラスを追加してください</div>'}</div>
+  <div class="card"><h2>テストと範囲<span class="r"><button class="btn sm main" data-act="addTest">＋ テスト</button></span></h2>
+  ${S.tests.length?S.tests.slice().sort((a,b)=>a.date<b.date?-1:1).map(t=>`<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0">
+    <div class="row"><input class="inp w12" value="${esc(t.name)}" data-tset="name" data-t="${t.id}"><input type="date" class="inp" value="${t.date}" data-tset="date" data-t="${t.id}">
+    <label class="small b">復習コマ <input type="number" min="0" class="inp w4" value="${t.reserve??''}" placeholder="${S.reserve}" data-tset="reserve" data-t="${t.id}"></label><button class="xbtn" data-act="delTest" data-t="${t.id}">×</button></div>
+    <div class="lbl">範囲（この単元の終わりまで）</div>${S.plans.filter(p=>S.classes.some(c=>c.plan===p.id)).map(p=>`<div class="row" style="margin:4px 0"><span class="small b" style="min-width:12em">${esc(p.name)}</span>
+      <select class="inp" data-trange="${p.id}" data-t="${t.id}"><option value="">（このテストに入れない）</option>${p.units.map((u,i)=>`<option value="${u.id}" ${t.range&&t.range[p.id]===u.id?'selected':''}>${i+1}. ${esc(u.name)}</option>`).join('')}</select></div>`).join('')}</div>`).join(''):'<div class="empty">定期テストの日付と範囲を入れると、間に合うかがわかります</div>'}</div>
+  <div class="card"><h2>授業がない日<span class="sub">休業日・行事・時間割変更など</span><span class="r"><button class="btn sm main" data-act="addNo">＋ 追加</button></span></h2>
+  ${S.noDays.length?S.noDays.slice().sort((a,b)=>a.date<b.date?-1:1).map(n=>`<div class="lg"><span class="d">${jpD(n.date)}${n.to&&n.to!==n.date?'〜'+jpD(n.to):''}</span>
+    <span class="m">${esc(n.note||'')} <span class="badge">${n.cls&&n.cls.length?n.cls.map(id=>esc((clsById(id)||{}).name||'?')).join('・'):'全クラス'}</span></span><button class="xbtn" data-act="delNo" data-id="${n.id}">×</button></div>`).join(''):'<div class="empty">夏休み・冬休みなどの長い休みも、期間で入れられます</div>'}
+  <p class="small muted">土日は「曜日ごとの授業の数」が0なら数えません。祝日・行事でつぶれる日をここに入れると、残りコマが正確になります。</p></div>`}
+
+function vPlan(){return `<div class="card"><h2>指導計画<span class="sub">単元と配当時数</span><span class="r"><button class="btn sm main" data-act="addPlan">＋ 計画</button></span></h2>
+  <div class="note">学校の年間指導計画に合わせて時数を直してください。「まとめて貼り付け」で「単元名　時数」を1行ずつ入れられます（Excelからコピーも可）。</div>
+  ${S.plans.map(p=>`<div style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0">
+    <div class="row"><input class="inp w16 b" value="${esc(p.name)}" data-pset="name" data-p="${p.id}"><span class="badge on">計 ${planTotal(p)} 時間</span>
+      <span style="margin-left:auto" class="row"><button class="btn sm" data-act="pastePlan" data-p="${p.id}">まとめて貼り付け</button><button class="xbtn" data-act="delPlan" data-p="${p.id}" title="計画を消す">×</button></span></div>
+    <div class="ulist">${p.units.map((u,i)=>`<div class="u"><span class="small muted b" style="width:1.6em">${i+1}</span><input class="inp nm" value="${esc(u.name)}" data-uset="name" data-p="${p.id}" data-u="${u.id}">
+      <input type="number" min="0" class="inp w4" value="${u.h}" data-uset="h" data-p="${p.id}" data-u="${u.id}"><span class="small muted">時間</span>
+      <button class="xbtn" data-act="upU" data-p="${p.id}" data-u="${u.id}" title="上へ">↑</button><button class="xbtn" data-act="delU" data-p="${p.id}" data-u="${u.id}">×</button></div>`).join('')}</div>
+    <button class="btn sm ghost" data-act="addU" data-p="${p.id}" style="margin-top:8px">＋ 単元</button></div>`).join('')}</div>`}
+
+function vData(){return `<div class="card"><h2>バックアップ</h2>
+  <p>すべてのデータ（計画・クラス・テスト・記録）をファイルに書き出したり、読み込んだりできます。別の端末に移すときにも使えます。</p>
+  <div class="row"><button class="btn main" data-act="export">書き出す</button><button class="btn" data-act="import">読み込む</button><button class="btn warn" data-act="reset">すべて消す</button></div></div>`}
+
+/* ===== 操作 ===== */
+function addLog(cid,kind,date,h=1,note=''){S.logs.push({id:uid(),cls:cid,date:date||TODAY(),kind,h:+h||1,note});save();render()}
+const ACT={
+  quick(){S=defaults();const cols=['#3a7bd5','#e07a2f','#22a06b'];S.plans.forEach((p,i)=>S.classes.push({id:uid(),name:`${i+1}年1組`,plan:p.id,week:[0,1,1,1,1,0,0].map((v,d)=>i===1?[0,1,1,0,1,0,0][d]:v),color:cols[i]}));S.tab='sched';save();render();toast('例を入れました。クラス名と週の授業数を直してください')},
+  plus(e){const c=e.dataset.c;addLog(c,'plan');const pos=position(clsById(c));toast(pos.u?`${clsById(c).name}：${pos.u.name} 第${pos.k}時へ`:'計画を終えました！','取り消す',()=>ACT.undo({dataset:{c}}))},
+  async other(e){const r=await dialogOpen('単元外の授業',`<label class="fld"><span>内容</span><input class="inp w100" name="note" placeholder="例：テスト返し、行事準備、復習" list="otherList"><datalist id="otherList"><option>テスト</option><option>テスト返し</option><option>復習</option><option>行事</option><option>自習</option></datalist></label>
+    <label class="fld"><span>コマ数</span><input type="number" min="1" class="inp w6" name="h" value="1"></label>`,[['やめる','ghost','no'],['記録する','main','ok']]);if(r.v==='ok')addLog(e.dataset.c,'other',null,r.data.h,r.data.note)},
+  undo(e){const ls=S.logs.filter(l=>l.cls===e.dataset.c);if(!ls.length)return toast('取り消す記録がありません');const last=ls[ls.length-1];S.logs=S.logs.filter(l=>l!==last);save();render();toast('ひとつ取り消しました')},
+  async addLog(){if(!S.classes.length)return;const r=await dialogOpen('日付を選んで記録',`<label class="fld"><span>クラス</span><select class="inp" name="c">${S.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+    <div class="row"><label class="fld"><span>日付</span><input type="date" class="inp" name="date" value="${TODAY()}"></label><label class="fld"><span>コマ数</span><input type="number" class="inp w6" min="1" name="h" value="1"></label>
+    <label class="fld"><span>種類</span><select class="inp" name="kind"><option value="plan">計画が進んだ</option><option value="other">単元外</option></select></label></div><label class="fld"><span>メモ</span><input class="inp w100" name="note"></label>`,[['やめる','ghost','no'],['記録する','main','ok']]);
+    if(r.v==='ok')addLog(r.data.c,r.data.kind,r.data.date,r.data.h,r.data.note)},
+  delLog(e){S.logs=S.logs.filter(l=>l.id!==e.dataset.id);save();render()},
+  addClass(){const p=S.plans[0];if(!p)return toast('先に指導計画を作ってください');S.classes.push({id:uid(),name:`${S.classes.length+1}組`,plan:p.id,week:[0,1,1,1,1,0,0],color:'#3a7bd5'});save();render()},
+  async delClass(e){const c=clsById(e.dataset.c);if(!await confirmBox(`${c.name} と、その記録を消しますか？`,'消す','warn'))return;S.classes=S.classes.filter(x=>x!==c);S.logs=S.logs.filter(l=>l.cls!==c.id);save();render()},
+  addTest(){S.tests.push({id:uid(),name:'定期テスト',date:addDays(TODAY(),30),range:{},reserve:''});save();render()},
+  delTest(e){S.tests=S.tests.filter(t=>t.id!==e.dataset.t);save();render()},
+  async addNo(){const r=await dialogOpen('授業がない日',`<div class="row"><label class="fld"><span>日付</span><input type="date" class="inp" name="date" value="${TODAY()}"></label><label class="fld"><span>〜（期間のとき）</span><input type="date" class="inp" name="to"></label></div>
+    <label class="fld"><span>内容</span><input class="inp w100" name="note" placeholder="例：体育祭、冬休み、時間割変更"></label><div class="lbl">対象</div><div class="chips">${S.classes.map(c=>`<label class="ck"><input type="checkbox" name="c_${c.id}">${esc(c.name)}</label>`).join('')}</div><p class="small muted">どれも選ばなければ全クラスです。</p>`,[['やめる','ghost','no'],['追加','main','ok']]);
+    if(r.v!=='ok'||!r.data.date)return;S.noDays.push({id:uid(),date:r.data.date,to:r.data.to&&r.data.to>r.data.date?r.data.to:'',note:r.data.note,cls:S.classes.filter(c=>r.data['c_'+c.id]).map(c=>c.id)});save();render()},
+  delNo(e){S.noDays=S.noDays.filter(n=>n.id!==e.dataset.id);save();render()},
+  async addPlan(){const r=await dialogOpen('計画を追加',`<label class="fld"><span>作り方</span><select class="inp w100" name="k"><option value="">空の計画</option>${Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('')}</select></label><label class="fld"><span>名前（空なら上の名前）</span><input class="inp w100" name="n" placeholder="例：中1 理科"></label>`,[['やめる','ghost','no'],['追加','main','ok']]);
+    if(r.v!=='ok')return;const p=r.data.k?presetPlan(r.data.k):{id:uid(),name:'新しい計画',units:[]};if(r.data.n)p.name=r.data.n;S.plans.push(p);save();render()},
+  async delPlan(e){if(S.classes.some(c=>c.plan===e.dataset.p))return toast('この計画を使っているクラスがあります');if(await confirmBox('この計画を消しますか？','消す','warn')){S.plans=S.plans.filter(p=>p.id!==e.dataset.p);save();render()}},
+  addU(e){S.plans.find(p=>p.id===e.dataset.p).units.push({id:uid(),name:'',h:10});save();render()},
+  delU(e){const p=S.plans.find(p=>p.id===e.dataset.p);p.units=p.units.filter(u=>u.id!==e.dataset.u);save();render()},
+  upU(e){const p=S.plans.find(p=>p.id===e.dataset.p);const i=p.units.findIndex(u=>u.id===e.dataset.u);if(i>0){[p.units[i-1],p.units[i]]=[p.units[i],p.units[i-1]];save();render()}},
+  async pastePlan(e){const p=S.plans.find(p=>p.id===e.dataset.p);const r=await dialogOpen('まとめて貼り付け',`<p class="small">1行に「単元名　時数」。タブ・空白・カンマ区切りどれでもOK。今の単元は置きかわります。</p><textarea class="inp" name="t" placeholder="正の数と負の数	25&#10;文字の式	17">${esc(p.units.map(u=>u.name+'\t'+u.h).join('\n'))}</textarea>`,[['やめる','ghost','no'],['置きかえる','main','ok']]);
+    if(r.v!=='ok')return;const old=p.units;p.units=r.data.t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s,，\t]+(\d+)\s*(時間)?$/);const name=(m?m[1]:l).trim();const o=old.find(u=>u.name===name);return {id:o?o.id:uid(),name,h:m?+m[2]:0}});save();render()},
+  export(){download(`シンドメーター_${TODAY()}.json`,JSON.stringify(S,null,1))},
+  async import(){const f=await pickFile('.json,application/json');if(!f)return;try{const j=JSON.parse(f.text);if(j.v!==1||!j.plans)throw 0;if(!await confirmBox('今のデータを、このファイルの内容に置きかえますか？','置きかえる'))return;S={...defaults(),...j};save();render();toast('読み込みました')}catch(e){toast('このファイルは読み込めません')}},
+  async reset(){if(await confirmBox('すべてのデータを消しますか？（元に戻せません）','消す','warn')){S=defaults();save();render()}},
+  csvLog(){downloadCSV(`進度記録_${TODAY()}.csv`,[['日付','クラス','種類','コマ','メモ'],...S.logs.slice().sort((a,b)=>a.date<b.date?-1:1).map(l=>[l.date,(clsById(l.cls)||{}).name||'',l.kind==='plan'?'計画':'単元外',l.h,l.note||''])])},
+  csvTable(){const rows=[['計画','単元','時数',...S.classes.map(c=>c.name)]];S.plans.forEach(p=>{let acc=0;p.units.forEach(u=>{const a0=acc;acc+=u.h;rows.push([p.name,u.name,u.h,...S.classes.map(c=>c.plan===p.id?Math.max(0,Math.min(u.h,doneH(c)-a0)):'')])})});downloadCSV(`進度表_${TODAY()}.csv`,rows)},
+  printTable(){const plans=S.plans.filter(p=>S.classes.some(c=>c.plan===p.id));
+    printHTML(`<h1>進度表（${jpD(TODAY())} 現在）</h1>`+plans.map(p=>{const cs=S.classes.filter(c=>c.plan===p.id);let acc=0;return `<h3>${esc(p.name)}</h3><table><tr><th>単元</th><th>時数</th>${cs.map(c=>`<th>${esc(c.name)}</th>`).join('')}</tr>${p.units.map(u=>{const a0=acc;acc+=u.h;return `<tr><td>${esc(u.name)}</td><td style="text-align:center">${u.h}</td>${cs.map(c=>{const d=Math.max(0,Math.min(u.h,doneH(c)-a0));return `<td style="text-align:center">${d>=u.h&&u.h?'済':d?d+'/'+u.h:''}</td>`}).join('')}</tr>`}).join('')}</table>`}).join(''))}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;save();render();return}
+  const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+  if(d.set){S[d.set]=el.type==='number'?+el.value:el.value}
+  else if(d.cset){clsById(d.c)[d.cset]=el.value}
+  else if(d.wk){clsById(d.c).week[+d.wk]=Math.max(0,+el.value||0)}
+  else if(d.tset){S.tests.find(t=>t.id===d.t)[d.tset]=el.value}
+  else if(d.trange){const t=S.tests.find(t=>t.id===d.t);t.range=t.range||{};if(el.value)t.range[d.trange]=el.value;else delete t.range[d.trange]}
+  else if(d.pset){S.plans.find(p=>p.id===d.p)[d.pset]=el.value}
+  else if(d.uset){const u=S.plans.find(p=>p.id===d.p).units.find(u=>u.id===d.u);u[d.uset]=d.uset==='h'?Math.max(0,+el.value||0):el.value}
+  else return;save();render()});
+$('#logo').onclick=()=>{S.tab='today';render()};
+load();render();registerSW();
+</script>
+</body>
+</html>
